@@ -12,8 +12,9 @@
 !ai_doc_history.json
 !observatory_aquarium.html
 !run_aquarium.py
-!scrape_gs_metrics.py
 !merge_jif.py
 !venue_aliases.csv
 !UPDATE_INSTRUCTIONS.txt
+!schools.html
+!schools_template.html
 !.gitignore

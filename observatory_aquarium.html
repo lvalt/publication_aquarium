@@ -109,6 +109,8 @@ tbody tr:hover{background:rgba(78,205,196,0.04)}
 .footer{text-align:center;margin-top:24px;padding:16px;font-size:11px;color:var(--text-muted)}
 .footer a{color:var(--teal-light);text-decoration:none}
 .footer a:hover{color:var(--glow)}
+a.tab-link{text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.beta-tag{font-size:10px;font-weight:600;color:var(--glow);border:1px solid rgba(78,205,196,.5);border-radius:999px;padding:0 6px;line-height:16px}
 </style>
 </head>
 <body>
@@ -129,6 +131,7 @@ tbody tr:hover{background:rgba(78,205,196,0.04)}
     <button class="tab active" onclick="showTab('dashboard')">🐠 Dashboard</button>
     <button class="tab" onclick="showTab('history')">🌊 Progress</button>
     <button class="tab" onclick="showTab('table')">📋 Publications</button>
+    <a class="tab tab-link" href="schools.html">🐟 Researchers <span class="beta-tag">beta</span></a>
   </div>
 
   <div class="upload-area" id="uploadArea">

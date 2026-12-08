@@ -55,10 +55,18 @@ VENUE ALIASES (when a venue gets no ranking although one exists)
      source = jufo | scimago | jif | gs
      target = Jufo_ID | SCImago Sourceid | ISSN | Google Scholar venue name (or id)
               or "none" to force "no ranking"
+              (for jufo the Jufo_ID may also be a book publisher, e.g. 5097 = ACL, for conferences
+               that JUFO does not rate by name - see the JUFO rule below)
      note   = free text
 4. Run Preview again and check the row.
 Never accept a suggestion blindly: e.g. LREC (conference) is not the journal
 "Language Resources and Evaluation".
+
+JUFO RULE FOR CONFERENCE PAPERS (applied automatically)
+  conference rated by name -> otherwise series (ISSN) -> otherwise book publisher (ISBN).
+  The publisher is recognised from the DOI prefix (10.1109 IEEE, 10.1145 ACM, 10.18653 ACL;
+  extend PUBLISHER_BY_DOI in run_aquarium.py for others). Only conference papers get a publisher
+  level - JUFO never uses publisher levels for journal articles. match_jufo shows "publisher ...".
 
 
 AUTHORS WITHOUT A SEMANTIC SCHOLAR PROFILE
@@ -69,3 +77,34 @@ Add columns "orcid" and/or "gs_user" to the author Excel.
 Order used: Semantic Scholar (status CONFIRMED + author_id) -> ORCID via OpenAlex -> ORCID public API
 -> Google Scholar profile (first 100 newest items only).
 The "source" column in the Excel shows where each paper came from.
+
+
+SEMANTIC SCHOLAR RATE LIMITS ("rate limited" messages)
+-----------------------------------------------------
+Without a key, Semantic Scholar shares one request pool among all anonymous users, so at busy
+times it answers "429 rate limited". The pipeline then waits (10, 20, 40, 80, 120 s), retries
+authors that still failed once more after a 2-minute pause, and:
+  - Preview: continues, listing the authors that are missing
+  - Update : ABORTS without writing anything, so a busy server can never publish
+             artificially low paper counts or a wrong history snapshot. Just run again later.
+Permanent fix: request a free API key at https://www.semanticscholar.org/product/api#api-key-form
+and put it in update_aquarium.bat:   set S2_API_KEY=<your key>
+(the .bat is never pushed to GitHub). With a key the pipeline waits only ~1 s between authors.
+
+
+RESEARCHER AQUARIUM (beta) - schools.html
+-----------------------------------------
+Every run also bakes the researcher page from profiles.xlsx (kept local, never pushed):
+  Preview -> schools_preview.html      Update -> schools.html (pushed with index.html)
+  Live at .../publication_aquarium/schools.html, linked from the dashboard tabs.
+Columns in profiles.xlsx (one row per researcher, first sheet):
+  name, research_area, university, supervisor, co_supervisors, thesis_topic   - from fcai.fi/ai-doc/people
+  photo, intro, video                                                         - optional, leave empty if not given
+  photo : a file in the folder (e.g. photos/firstname_lastname.jpg; shrunk and embedded) or an https link
+  intro : a few sentences of plain text
+  video : a YouTube link or an https link to an .mp4
+Only add photo, intro and video for people who have agreed to them being public. Empty means the card
+simply doesn't show that part. Publications are matched by name: the console lists authors whose name in
+the author Excel differs from profiles.xlsx. research_area must contain one of: Fundamental, Communications /
+Signal, Health, Engineering, Language / Speech, Society / Business (anything else becomes "Other").
+New researcher: add a row to profiles.xlsx as well as to the author Excel.
